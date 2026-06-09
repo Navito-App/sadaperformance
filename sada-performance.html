@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SADA · Portfolio Management</title>
+<style>
+:root {
+  --sb:#0B1D34;--sb2:#132845;--sb3:#1C3560;
+  --sbt:#7A9BBD;--sba:#FFFFFF;
+  --bg:#F2F0EB;--card:#FFFFFF;
+  --b:#E2DDD5;--b2:#EDEBE4;
+  --acc:#B87228;--acc2:#8F571D;--acl:#FEF3E2;
+  --grn:#1A6843;--grl:#E6F4ED;
+  --amb:#B85D0F;--aml:#FEF0E2;
+  --red:#8B1E1E;--rel:#FCEAEA;
+  --blu:#1A4A8B;--bll:#EBF0FA;
+  --tx:#1A1818;--tx2:#4A4848;--tx3:#787474;--tx4:#A8A4A0;
+  --mono:'SF Mono','Fira Code','Cascadia Code',ui-monospace,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
+  --sw:232px;--th:60px;
+  --r:10px;--rs:6px;
+  --sh:0 1px 3px rgba(0,0,0,.06),0 2px 8px rgba(0,0,0,.04);
+  --shm:0 4px 20px rgba(0,0,0,.09),0 1px 4px rgba(0,0,0,.04);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{height:100%;font-size:14px}
+body{font-family:var(--sans);background:var(--bg);color:var(--tx);height:100%;display:flex;overflow:hidden}
+button{font-family:var(--sans);cursor:pointer}
+a{text-decoration:none}
+input,textarea,select{font-family:var(--sans)}
+.layout{display:flex;height:100vh;width:100%;overflow:hidden}
+.sidebar{width:var(--sw);background:var(--sb);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto;z-index:10}
+.sb-logo{padding:20px 16px 16px;border-bottom:1px solid rgba(255,255,255,.06)}
+.logo-wrap{display:flex;align-items:center;gap:10px}
+.logo-icon{width:30px;height:30px;background:var(--acc);border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo-icon svg{width:16px;height:16px;fill:none;stroke:white;stroke-width:2.2}
+.logo-name{font-weight:700;font-size:15px;color:#fff;letter-spacing:-.3px}
+.logo-sub{font-size:9.5px;color:var(--sbt);letter-spacing:.9px;text-transform:uppercase;margin-top:1px}
+.sb-nav{padding:14px 10px;flex:1}
+.nav-sec{margin-bottom:20px}
+.nav-sec-lbl{font-size:9.5px;font-weight:600;color:rgba(122,155,189,.45);letter-spacing:1.1px;text-transform:uppercase;padding:0 8px;margin-bottom:5px}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:7px;cursor:pointer;color:var(--sbt);font-size:13px;font-weight:500;transition:all .15s ease;margin-bottom:1px}
+.nav-item:hover{background:var(--sb2);color:#fff}
+.nav-item.act{background:var(--sb3);color:#fff}
+.nav-item svg{width:15px;height:15px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.8}
+.nav-badge{margin-left:auto;background:var(--acc);color:#fff;font-size:9.5px;font-weight:700;padding:2px 6px;border-radius:10px}
+.sb-foot{padding:12px 10px;border-top:1px solid rgba(255,255,255,.06)}
+.user-row{display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:7px}
+.user-av{width:28px;height:28px;background:linear-gradient(135deg,#2A5C8B,#1A3E6A);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0}
+.user-name{font-size:12px;font-weight:600;color:#fff}
+.user-role{font-size:10px;color:var(--sbt);margin-top:1px}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{height:var(--th);background:var(--card);border-bottom:1px solid var(--b);display:flex;align-items:center;padding:0 24px;gap:14px;flex-shrink:0}
+.topbar-left{flex:1;display:flex;align-items:center;gap:8px}
+.tb-title{font-size:15px;font-weight:600;color:var(--tx)}
+.breadcrumb{display:flex;align-items:center;gap:5px;font-size:13px;color:var(--tx3)}
+.crumb{cursor:pointer;transition:color .12s}
+.crumb:hover{color:var(--tx)}
+.crumb.cur{color:var(--tx);font-weight:500}
+.bsep{color:var(--tx4)}
+.content{flex:1;overflow-y:auto;padding:24px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--rs);font-size:13px;font-weight:500;cursor:pointer;border:none;transition:all .15s ease}
+.btn:active{transform:translateY(1px) scale(.99)}
+.btn svg{width:14px;height:14px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:2}
+.btn-p{background:var(--acc);color:#fff}
+.btn-p:hover{background:var(--acc2)}
+.btn-s{background:#fff;color:var(--tx2);border:1px solid var(--b)}
+.btn-s:hover{background:var(--bg)}
+.btn-sm{padding:5px 10px;font-size:12px}
+.ph{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:18px}
+.ph-title{font-size:20px;font-weight:700;color:var(--tx);letter-spacing:-.4px}
+.ph-sub{font-size:12.5px;color:var(--tx3);margin-top:2px}
+.method-banner{background:var(--acl);border:1px solid rgba(184,114,40,.18);border-radius:var(--r);padding:10px 14px;display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.mb-icon{width:28px;height:28px;background:var(--acc);border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.mb-icon svg{width:14px;height:14px;stroke:white;fill:none;stroke-width:2.2}
+.mb-text h4{font-size:12.5px;font-weight:600;color:var(--acc2)}
+.mb-text p{font-size:11.5px;color:#A0682A;margin-top:1px}
+.sum-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--b);border:1px solid var(--b);border-radius:var(--r);overflow:hidden;margin-bottom:20px}
+.sum-stat{background:var(--card);padding:14px 18px}
+.ss-lbl{font-size:10px;font-weight:600;color:var(--tx4);text-transform:uppercase;letter-spacing:.5px}
+.ss-val{font-family:var(--mono);font-size:20px;font-weight:600;color:var(--tx);letter-spacing:-.5px;margin-top:3px}
+.ss-sub{font-size:11px;color:var(--tx3);margin-top:2px}
+.unit-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.unit-card{background:var(--card);border:1px solid var(--b);border-radius:var(--r);padding:18px;cursor:pointer;transition:all .2s ease;animation:fadeUp .4s ease both}
+.unit-card:hover{border-color:var(--acc);box-shadow:var(--shm);transform:translateY(-2px)}
+.unit-card:nth-child(1){animation-delay:0ms}
+.unit-card:nth-child(2){animation-delay:60ms}
+.unit-card:nth-child(3){animation-delay:120ms}
+.unit-card:nth-child(4){animation-delay:180ms}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.uc-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px}
+.uc-title{font-size:13.5px;font-weight:600;color:var(--tx)}
+.uc-code{font-family:var(--mono);font-size:9.5px;font-weight:500;color:var(--tx4);margin-top:2px;letter-spacing:.5px}
+.hbadge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;font-size:10.5px;font-weight:600;white-space:nowrap}
+.hbadge.on{background:var(--grl);color:var(--grn)}
+.hbadge.pr{background:var(--aml);color:var(--amb)}
+.hbadge.ar{background:var(--rel);color:var(--red)}
+.hdot{width:6px;height:6px;border-radius:50%;flex-shrink:0;animation:pulse 2s ease-in-out infinite}
+.on .hdot{background:var(--grn)}
+.pr .hdot{background:var(--amb)}
+.ar .hdot{background:var(--red);animation:pulsered 1.5s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+@keyframes pulsered{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.7;transform:scale(1.2)}}
+.cmp-section{margin-bottom:12px}
+.cmp-row{display:flex;align-items:center;gap:9px;margin-bottom:7px}
+.cmp-lbl{font-size:10.5px;color:var(--tx3);width:58px;flex-shrink:0}
+.cmp-track{flex:1;height:5px;background:var(--b2);border-radius:3px;overflow:hidden}
+.cmp-fill{height:100%;border-radius:3px;transition:width .7s cubic-bezier(.16,1,.3,1)}
+.cmp-fill.rep{background:#C8C0B5}
+.cmp-fill.wgt{background:var(--acc)}
+.cmp-val{font-family:var(--mono);font-size:11.5px;font-weight:500;width:32px;text-align:right;flex-shrink:0}
+.cmp-val.rep{color:var(--tx4);text-decoration:line-through}
+.cmp-val.wgt{color:var(--acc2)}
+.cmp-delta{font-size:11px;font-weight:600;padding:1px 6px;border-radius:4px}
+.cmp-delta.neg{background:var(--rel);color:var(--red)}
+.cmp-delta.pos{background:var(--grl);color:var(--grn)}
+.cmp-delta.neu{background:var(--b2);color:var(--tx3)}
+.uc-divider{border:none;border-top:1px solid var(--b2);margin:10px 0}
+.uc-foot{display:flex;align-items:center;gap:14px}
+.uc-meta{display:flex;flex-direction:column;gap:1px}
+.ucm-lbl{font-size:9.5px;color:var(--tx4);text-transform:uppercase;letter-spacing:.4px;font-weight:500}
+.ucm-val{font-family:var(--mono);font-size:12px;font-weight:500;color:var(--tx2)}
+.uc-arrow{margin-left:auto;color:var(--tx4);font-size:18px;line-height:1;transition:transform .2s ease}
+.unit-card:hover .uc-arrow{transform:translateX(3px);color:var(--acc)}
+.ud-hero{background:var(--sb);border-radius:var(--r);padding:20px 22px;margin-bottom:18px}
+.ud-top{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}
+.ud-name{font-size:18px;font-weight:700;color:#fff;letter-spacing:-.4px}
+.ud-code{font-family:var(--mono);font-size:10px;color:rgba(255,255,255,.35);margin-top:3px;letter-spacing:.5px}
+.ud-stats{display:flex;gap:28px;margin-top:16px;padding-top:16px;border-top:1px solid rgba(255,255,255,.08)}
+.ud-stat-lbl{font-size:9.5px;color:rgba(255,255,255,.38);text-transform:uppercase;letter-spacing:.5px;font-weight:600}
+.ud-stat-val{font-family:var(--mono);font-size:16px;font-weight:600;color:#fff;margin-top:3px}
+.ud-stat-sub{font-size:11px;color:rgba(255,255,255,.4);margin-top:1px}
+.ud-right{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.ring-wrap{position:relative;width:90px;height:90px}
+.ring-wrap svg{transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:rgba(255,255,255,.1);stroke-width:8}
+.ring-rep{fill:none;stroke:rgba(255,255,255,.2);stroke-width:8;stroke-linecap:round}
+.ring-wgt{fill:none;stroke:var(--acc);stroke-width:8;stroke-linecap:round}
+.ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring-pct{font-family:var(--mono);font-size:18px;font-weight:600;color:#fff;line-height:1}
+.ring-lbl{font-size:8.5px;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+.thresh-box{background:var(--sb);border-radius:var(--r);padding:12px 16px;margin-bottom:18px;display:flex;gap:20px;align-items:center}
+.th-item{display:flex;align-items:center;gap:8px}
+.th-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.th-txt{font-size:11px;color:rgba(255,255,255,.55)}
+.th-txt strong{color:rgba(255,255,255,.85);font-weight:600}
+.ws-section{margin-bottom:10px}
+.ws-head{display:flex;align-items:center;gap:10px;padding:11px 14px;background:var(--card);border:1px solid var(--b);border-radius:var(--r);cursor:pointer;transition:all .15s ease;user-select:none}
+.ws-head:hover{border-color:var(--acc)}
+.ws-head.open{border-radius:var(--r) var(--r) 0 0;border-bottom-color:var(--b2);margin-bottom:0}
+.ws-name{font-size:13.5px;font-weight:600;color:var(--tx);flex:1}
+.ws-stats{display:flex;align-items:center;gap:14px}
+.wss{font-family:var(--mono);font-size:11px;color:var(--tx3)}
+.ws-prog{display:flex;align-items:center;gap:7px}
+.ws-track{width:72px;height:4px;background:var(--b2);border-radius:2px;overflow:hidden}
+.ws-fill{height:100%;border-radius:2px;background:var(--acc);transition:width .5s ease}
+.ws-pct{font-family:var(--mono);font-size:11.5px;font-weight:600;color:var(--acc2)}
+.ws-chev{color:var(--tx3);font-size:13px;transition:transform .2s ease;flex-shrink:0}
+.ws-head.open .ws-chev{transform:rotate(180deg)}
+.ws-body{background:var(--card);border:1px solid var(--b);border-top:none;border-radius:0 0 var(--r) var(--r);overflow:hidden;display:none}
+.ws-body.open{display:block}
+.d-table{width:100%;border-collapse:collapse}
+.d-table th{font-size:10px;font-weight:600;color:var(--tx4);text-transform:uppercase;letter-spacing:.5px;padding:8px 14px;text-align:left;background:#FAFAF8;border-bottom:1px solid var(--b2)}
+.d-table td{padding:10px 14px;border-bottom:1px solid var(--b2);vertical-align:middle}
+.d-table tr:last-child td{border-bottom:none}
+.d-table tbody tr{transition:background .1s ease}
+.d-table tbody tr:hover{background:#FAFAF8}
+.d-name{font-size:13px;font-weight:500;color:var(--tx)}
+.d-upd{font-size:10.5px;color:var(--tx4);margin-top:1px}
+.tbadge{display:inline-flex;align-items:center;padding:2px 7px;border-radius:4px;font-size:9.5px;font-weight:700;letter-spacing:.2px;text-transform:uppercase}
+.tbadge.out{background:var(--acl);color:var(--acc2)}
+.tbadge.inp{background:var(--bll);color:var(--blu)}
+.wk-chip{font-family:var(--mono);font-size:10.5px;font-weight:500;color:var(--tx2);background:var(--bg);border:1px solid var(--b);border-radius:4px;padding:2px 6px;white-space:nowrap}
+.prog-cell{display:flex;align-items:center;gap:9px}
+.mini-track{flex:1;height:4px;background:var(--b2);border-radius:2px;overflow:hidden;min-width:70px}
+.mini-fill{height:100%;border-radius:2px;transition:width .4s ease}
+.mini-fill.lo{background:var(--red)}
+.mini-fill.md{background:var(--amb)}
+.mini-fill.hi{background:var(--grn)}
+.mini-fill.dn{background:var(--acc)}
+.mini-pct{font-family:var(--mono);font-size:11.5px;font-weight:500;color:var(--tx2);width:30px;text-align:right;flex-shrink:0}
+.modal-ov{position:fixed;inset:0;background:rgba(8,18,30,.65);backdrop-filter:blur(5px);z-index:100;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s ease}
+.modal-ov.vis{opacity:1;pointer-events:all}
+.modal{background:var(--card);border-radius:14px;padding:26px;width:460px;max-height:88vh;overflow-y:auto;transform:translateY(14px);transition:transform .25s cubic-bezier(.16,1,.3,1);box-shadow:0 24px 60px rgba(0,0,0,.2)}
+.modal-ov.vis .modal{transform:translateY(0)}
+.modal-title{font-size:15px;font-weight:700;color:var(--tx)}
+.modal-sub{font-size:12.5px;color:var(--tx3);margin-top:3px}
+.modal-div{border:none;border-top:1px solid var(--b2);margin:18px 0}
+.fl{margin-bottom:16px}
+.fl-lbl{display:block;font-size:11px;font-weight:600;color:var(--tx2);margin-bottom:5px;text-transform:uppercase;letter-spacing:.4px}
+.fl-inp{width:100%;padding:9px 11px;border:1px solid var(--b);border-radius:var(--rs);font-family:var(--sans);font-size:13px;color:var(--tx);background:var(--card);outline:none;transition:border-color .15s ease}
+.fl-inp:focus{border-color:var(--acc)}
+textarea.fl-inp{resize:vertical;min-height:68px}
+.range-disp{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px}
+.range-val{font-family:var(--mono);font-size:24px;font-weight:700;color:var(--tx)}
+.range-lbl{font-size:12px;color:var(--tx3)}
+input[type=range]{width:100%;height:5px;border-radius:3px;-webkit-appearance:none;background:var(--b);outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--acc);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.2);cursor:pointer}
+.impact-box{background:var(--bg);border-radius:var(--rs);padding:11px;margin-top:10px}
+.impact-lbl{font-size:9.5px;color:var(--tx4);text-transform:uppercase;letter-spacing:.5px;font-weight:600;margin-bottom:7px}
+.impact-row{display:flex;align-items:center;justify-content:space-between}
+.impact-txt{font-size:12px;color:var(--tx3)}
+.impact-chg{display:flex;align-items:center;gap:5px;font-family:var(--mono);font-size:12.5px;font-weight:600}
+.type-toggle{display:flex;gap:5px}
+.type-btn{flex:1;padding:7px 10px;border-radius:var(--rs);border:1px solid var(--b);background:var(--card);cursor:pointer;font-family:var(--sans);font-size:12px;font-weight:500;color:var(--tx3);text-align:center;transition:all .15s ease}
+.type-btn.sel-out{background:var(--acl);border-color:var(--acc);color:var(--acc2);font-weight:600}
+.type-btn.sel-inp{background:var(--bll);border-color:var(--blu);color:var(--blu);font-weight:600}
+.modal-foot{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;padding-top:14px;border-top:1px solid var(--b2)}
+.toast{position:fixed;bottom:22px;right:22px;background:var(--sb);color:#fff;padding:10px 16px;border-radius:var(--r);font-size:13px;font-weight:500;display:flex;align-items:center;gap:9px;box-shadow:var(--shm);z-index:200;transform:translateY(70px);opacity:0;transition:all .3s cubic-bezier(.16,1,.3,1)}
+.toast.show{transform:translateY(0);opacity:1}
+.t-icon{width:18px;height:18px;background:var(--grn);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.t-icon svg{width:10px;height:10px;stroke:#fff;fill:none;stroke-width:2.5}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--b);border-radius:3px}
+.view{display:none}
+.view.act{display:block}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div class="logo-wrap">
+      <div class="logo-icon"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+      <div><div class="logo-name">SADA</div><div class="logo-sub">Portfolio Manager</div></div>
+    </div>
+  </div>
+  <nav class="sb-nav">
+    <div class="nav-sec">
+      <div class="nav-sec-lbl">Overview</div>
+      <a class="nav-item act" id="nav-portfolio" onclick="goDash()">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Portfolio
+      </a>
+      <a class="nav-item" onclick="">
+        <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>Updates<span class="nav-badge">4</span>
+      </a>
+      <a class="nav-item" onclick="">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Reports
+      </a>
+    </div>
+    <div class="nav-sec">
+      <div class="nav-sec-lbl">Units</div>
+      <a class="nav-item" id="nav-dsig" onclick="goUnit('dsig')">
+        <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>DSIG
+      </a>
+      <a class="nav-item" id="nav-sada" onclick="goUnit('sada')">
+        <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>SADA-WARDIP
+      </a>
+      <a class="nav-item" id="nav-rdi" onclick="goUnit('rdi')">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>RDI
+      </a>
+      <a class="nav-item" id="nav-programs" onclick="goUnit('programs')">
+        <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>Programs &amp; Scale-Up
+      </a>
+    </div>
+    <div class="nav-sec">
+      <div class="nav-sec-lbl">System</div>
+      <a class="nav-item"><svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>Integrations</a>
+      <a class="nav-item"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/></svg>Settings</a>
+    </div>
+  </nav>
+  <div class="sb-foot">
+    <div class="user-row">
+      <div class="user-av">SA</div>
+      <div><div class="user-name">DISE Director</div><div class="user-role">Smart Africa</div></div>
+    </div>
+  </div>
+</aside>
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-left" id="topbar-left"><span class="tb-title">Portfolio Overview</span></div>
+    <div id="topbar-right"></div>
+  </div>
+  <div class="content">
+    <div class="view act" id="v-dash">
+      <div class="ph">
+        <div><div class="ph-title">DISE Portfolio</div><div class="ph-sub">May 2026 · Midterm Review · Week-weighted methodology</div></div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-s" onclick="">
+            <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Export
+          </button>
+          <button class="btn btn-p" onclick="openAddUnit()">
+            <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add Unit
+          </button>
+        </div>
+      </div>
+      <div class="method-banner">
+        <div class="mb-icon"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+        <div class="mb-text">
+          <h4>Week-weighted progress methodology active</h4>
+          <p>Progress calculated by deliverable load in project weeks, not task count. Strikethrough = as-reported figure.</p>
+        </div>
+      </div>
+      <div class="sum-bar" id="sum-bar"></div>
+      <div class="unit-grid" id="unit-grid"></div>
+    </div>
+    <div class="view" id="v-unit"><div id="unit-content"></div></div>
+  </div>
+</div>
+</div>
+
+<div class="modal-ov" id="modal-ov" onclick="maybeClose(event)">
+  <div class="modal">
+    <input class="fl-inp" id="m-title" style="font-size:15px;font-weight:700;color:var(--tx);border-color:transparent;padding:0 0 2px;margin-bottom:3px;background:transparent" placeholder="Deliverable name">
+    <div class="modal-sub" id="m-sub"></div>
+    <hr class="modal-div">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">
+      <div>
+        <label class="fl-lbl">Assigned To</label>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div id="m-av" style="width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#2A5C8B,#1A3E6A);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;flex-shrink:0">?</div>
+          <input class="fl-inp" id="m-assignee" placeholder="Name" style="flex:1" oninput="document.getElementById('m-av').textContent=initials(this.value)">
+        </div>
+      </div>
+      <div>
+        <label class="fl-lbl">Due Date</label>
+        <input type="date" class="fl-inp" id="m-due" oninput="updateDueBg()">
+      </div>
+    </div>
+    <div class="fl" id="target-field">
+      <label class="fl-lbl">Target</label>
+      <div id="target-status" style="margin-bottom:6px"></div>
+      <input class="fl-inp" id="m-target" placeholder="e.g. 3,125 policymakers trained">
+      <div style="font-size:10.5px;color:var(--tx4);margin-top:4px">Quantified goal from the project proposal.</div>
+    </div>
+    <div class="fl">
+      <label class="fl-lbl">Completion (%)</label>
+      <div class="range-disp">
+        <span class="range-val" id="rng-disp">0%</span>
+        <span class="range-lbl">of deliverable complete</span>
+      </div>
+      <input type="range" id="rng" min="0" max="100" value="0" oninput="rngChange(this.value)">
+      <div class="impact-box">
+        <div class="impact-lbl">Unit Impact Preview</div>
+        <div class="impact-row">
+          <span class="impact-txt">Week-weighted unit completion</span>
+          <div class="impact-chg">
+            <span id="imp-before" style="color:var(--tx4)"></span>
+            <span style="color:var(--tx4);font-size:11px">&rarr;</span>
+            <span id="imp-after" style="color:var(--acc)"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="fl">
+      <label class="fl-lbl">Metric Type</label>
+      <div class="type-toggle">
+        <button class="type-btn sel-out" id="btn-out" onclick="selType('outcome')">Outcome</button>
+        <button class="type-btn" id="btn-inp" onclick="selType('input')">Input / Activity</button>
+      </div>
+      <div style="font-size:10.5px;color:var(--tx4);margin-top:5px">Outcomes = real-world change. Inputs = activities enabling outcomes.</div>
+    </div>
+    <div class="fl">
+      <label class="fl-lbl">Week Weight</label>
+      <input type="number" class="fl-inp" id="m-weeks" min="1" max="52" placeholder="e.g. 8">
+      <div style="font-size:10.5px;color:var(--tx4);margin-top:4px">Weeks allocated in project proposal. Determines weight in portfolio calculation.</div>
+    </div>
+    <div class="fl">
+      <label class="fl-lbl">Update Notes</label>
+      <textarea class="fl-inp" id="m-notes" placeholder="What has been completed? What is blocking progress?"></textarea>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-s" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-p" onclick="saveUpdate()">Save Update</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">
+  <div class="t-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+  <span id="toast-txt">Saved</span>
+</div>
+
+<script>
+const DATA={units:[
+  {id:'dsig',name:'Data, Security & Governance',code:'DSIG',reported:80,disbursed:2184000,budget:4200000,workstreams:[
+    {id:'cyber',name:'Cybersecurity',deliverables:[
+      {id:'c1',name:'Leadership Training Program',type:'outcome',weeks:8,pct:35,notes:'Training modules in development.',updated:'2026-05-10'},
+      {id:'c2',name:'Women in Cyber Training',type:'outcome',weeks:6,pct:25,notes:'Recruitment underway.',updated:'2026-05-10'},
+      {id:'c3',name:'Executive Training (World Bank)',type:'outcome',weeks:4,pct:20,notes:'Awaiting World Bank confirmation.',updated:'2026-05-01'},
+      {id:'c4',name:'Cyber Diplomacy - 5 Countries',type:'outcome',weeks:10,pct:25,notes:'Scoping completed for 5 countries.',updated:'2026-05-08'},
+      {id:'c5',name:'M&E Framework Completion',type:'outcome',weeks:6,pct:25,notes:'Framework structure drafted.',updated:'2026-04-30'},
+    ]},
+    {id:'dg',name:'Data Governance',deliverables:[
+      {id:'dg1',name:'Ghana - Workshop & Training (30 trained)',type:'outcome',weeks:2,pct:100,notes:'Workshop complete. 30 participants certified.',updated:'2026-04-15'},
+      {id:'dg2',name:'Eswatini - National Data Policy',type:'outcome',weeks:12,pct:50,notes:'First draft with ministry for review.',updated:'2026-05-15'},
+      {id:'dg3',name:'Eswatini - Sectoral Guidelines Workshop',type:'outcome',weeks:6,pct:40,notes:'Workshop scheduled 15 May.',updated:'2026-05-12'},
+      {id:'dg4',name:'Senegal - Country Implementation',type:'outcome',weeks:16,pct:25,notes:'Implementation active.',updated:'2026-05-10'},
+      {id:'dg5',name:'Kenya - Country Implementation',type:'outcome',weeks:16,pct:25,notes:'Implementation active.',updated:'2026-05-10'},
+      {id:'dg6',name:'Lesotho - Procurement Process',type:'input',weeks:8,pct:20,notes:'Active procurement.',updated:'2026-05-05'},
+      {id:'dg7',name:'Benin - Procurement Process',type:'input',weeks:8,pct:15,notes:'Procurement initiated.',updated:'2026-05-01'},
+      {id:'dg8',name:'Data Value Creation Blueprints (3 countries)',type:'outcome',weeks:20,pct:10,notes:'Kick-off stage. Angola, Bulawayo, Nairobi upcoming.',updated:'2026-05-01'},
+    ]},
+    {id:'swgi',name:'Smart Women & Girls in ICT',deliverables:[
+      {id:'sw1',name:'Mentorship Framework',type:'outcome',weeks:10,pct:40,notes:'Inception report delivered.',updated:'2026-05-12'},
+      {id:'sw2',name:'GIA Tools Pilot',type:'outcome',weeks:8,pct:15,notes:'Concept note drafted.',updated:'2026-04-20'},
+      {id:'sw3',name:'Miss Geek Africa 2026',type:'outcome',weeks:12,pct:50,notes:'Documentary live. Call open for applicants.',updated:'2026-05-10'},
+      {id:'sw4',name:'Playbook Drafting',type:'outcome',weeks:8,pct:25,notes:'In drafting.',updated:'2026-05-01'},
+      {id:'sw5',name:'FemAI Phase 2',type:'outcome',weeks:16,pct:30,notes:'Planning phase. Target start Jun 2026.',updated:'2026-05-10'},
+      {id:'sw6',name:'SAMA Gender Mainstreaming',type:'outcome',weeks:10,pct:40,notes:'Concept note and safeguarding policy complete.',updated:'2026-05-08'},
+    ]},
+  ]},
+  {id:'sada',name:'Smart Africa Digital Academy',code:'SADA-W',reported:62,disbursed:3060000,budget:20000000,workstreams:[
+    {id:'platform',name:'Platform & Content',deliverables:[
+      {id:'p1',name:'eLearning Platform (App Store + Play Store)',type:'outcome',weeks:8,pct:100,notes:'Live on Apple and Google stores.',updated:'2026-04-01',assignee:'Calvain Nangue',dueDate:'2026-03-31',target:'Platform live on 2 app stores'},
+      {id:'p2',name:'Course Content (22 courses + 6 AI modules)',type:'outcome',weeks:16,pct:45,notes:'28 courses active.',updated:'2026-05-10',assignee:'Calvain Nangue',dueDate:'2026-09-30',target:'28 active courses'},
+      {id:'p3',name:'Coursera Partnership Contract',type:'input',weeks:4,pct:100,notes:'Contract signed.',updated:'2026-04-20',assignee:'Calvain Nangue',dueDate:'2026-04-30',target:'Contract executed'},
+      {id:'p4',name:'ITU Partnership Contract',type:'input',weeks:4,pct:10,notes:'On hold - pending re-negotiation.',updated:'2026-05-01',assignee:'Calvain Nangue',dueDate:'2026-06-30',target:'Contract executed'},
+    ]},
+    {id:'delivery',name:'Programme Delivery',deliverables:[
+      {id:'d1',name:'Policymaker Training - WARDIP',type:'outcome',weeks:20,pct:69,notes:'2,154 of 3,125 target completed. Female participation 27.6%.',updated:'2026-05-15',assignee:'Calvain Nangue',dueDate:'2026-12-31',target:'3,125 policymakers trained'},
+      {id:'d2',name:'SAMA Intervention 2 - Zambia',type:'outcome',weeks:16,pct:15,notes:'Netone Foundation sub-award signed. Kickoff 29 May.',updated:'2026-05-29',assignee:'Calvain Nangue',dueDate:'2027-06-30',target:'48,000 youth trained'},
+      {id:'d3',name:'SAMA Intervention 2 - Benin',type:'outcome',weeks:16,pct:10,notes:'Fondation Pigier-Benin grant agreement signed.',updated:'2026-05-20',assignee:'Calvain Nangue',dueDate:'2027-06-30',target:'48,000 youth trained'},
+    ]},
+    {id:'deployment',name:'Country Deployments',deliverables:[
+      {id:'dep1',name:'SADA - Angola Deployment',type:'outcome',weeks:12,pct:5,notes:'Upcoming.',updated:'2026-05-01',assignee:'Calvain Nangue',dueDate:'2026-11-30',target:'Academy operational in Angola'},
+      {id:'dep2',name:'SADA - Bulawayo / Victoria Falls',type:'outcome',weeks:12,pct:5,notes:'Upcoming.',updated:'2026-05-01',assignee:'Calvain Nangue',dueDate:'2026-11-30',target:'Academy operational in Bulawayo'},
+      {id:'dep3',name:'SADA - Nairobi Deployment',type:'outcome',weeks:12,pct:5,notes:'Upcoming.',updated:'2026-05-01',assignee:'Calvain Nangue',dueDate:'2026-12-31',target:'Academy operational in Nairobi'},
+    ]},
+  ]},
+  {id:'rdi',name:'Resilient & Inclusive Infrastructure',code:'RDI',reported:65,disbursed:480000,budget:2800000,workstreams:[
+    {id:'ig',name:'Internet Governance & AI Infrastructure',deliverables:[
+      {id:'ig1',name:'CAIGA Blueprint Validation',type:'outcome',weeks:12,pct:75,notes:'40+ stakeholders consulted.',updated:'2026-05-10'},
+      {id:'ig2',name:'WAIGF / AIS / ICANN86 Preparation',type:'input',weeks:6,pct:65,notes:'Concept notes prepared.',updated:'2026-05-05'},
+      {id:'ig3',name:'AI-Ready Data Center & Cloud Roadmap',type:'outcome',weeks:20,pct:60,notes:'Drafting in progress.',updated:'2026-05-10'},
+      {id:'ig4',name:'Baseline Trust Framework',type:'outcome',weeks:16,pct:30,notes:'Initiated. 30% complete.',updated:'2026-05-08'},
+      {id:'ig5',name:'Private-Sector Partner Engagement',type:'input',weeks:8,pct:25,notes:'Anchor partners under discussion.',updated:'2026-04-30'},
+    ]},
+    {id:'conn',name:'Connectivity & Digital Financing',deliverables:[
+      {id:'cn1',name:'Smart Broadband 2026 Strategy',type:'outcome',weeks:12,pct:65,notes:'FR version finalized.',updated:'2026-05-10'},
+      {id:'cn2',name:'Smart Devices / AD4A Pilot (2 countries)',type:'outcome',weeks:12,pct:50,notes:'Congo Brazzaville engaged.',updated:'2026-05-05'},
+      {id:'cn3',name:'Smart Community WiFi',type:'outcome',weeks:10,pct:45,notes:'Governance structure to be finalized.',updated:'2026-04-28'},
+      {id:'cn4',name:'Digital Infrastructure Financing Strategy',type:'outcome',weeks:12,pct:70,notes:'Senegal done. Rwanda data collection ongoing.',updated:'2026-05-12'},
+    ]},
+  ]},
+  {id:'programs',name:'Programs & Scale-Up',code:'PSU',reported:45,disbursed:316000,budget:1800000,workstreams:[
+    {id:'oan',name:'One Africa Network (OAN)',deliverables:[
+      {id:'o1',name:'OAN Feasibility Study & Recommendations',type:'outcome',weeks:8,pct:100,notes:'Completed. Recommendations available for REC engagement.',updated:'2026-03-01'},
+      {id:'o2',name:'Guidelines & Policy Package',type:'outcome',weeks:8,pct:100,notes:'Developed. Adoption discussions ongoing.',updated:'2026-03-15'},
+      {id:'o3',name:'REC Knowledge-Exchange Engagements',type:'outcome',weeks:16,pct:40,notes:'EAC done. ECOWAS workshop scheduled Jun 2026.',updated:'2026-05-10'},
+      {id:'o4',name:'Implementation Financing & Donor Alignment',type:'outcome',weeks:12,pct:45,notes:'Funding brief developed.',updated:'2026-05-08'},
+      {id:'o5',name:'M&E and SADA Learning Pathway',type:'outcome',weeks:10,pct:40,notes:'Training indicators and LMS certification being aligned.',updated:'2026-05-05'},
+    ]},
+    {id:'bpmp',name:'Bulk Purchase Marketplace (BPMP)',deliverables:[
+      {id:'b1',name:'Smart Hub Platform Concept & ToR',type:'outcome',weeks:16,pct:80,notes:'Design completed and under review.',updated:'2026-05-10'},
+      {id:'b2',name:'Country Readiness Model',type:'outcome',weeks:12,pct:55,notes:'Framework defined.',updated:'2026-05-05'},
+      {id:'b3',name:'Funding & Partner Engagement',type:'input',weeks:10,pct:40,notes:'GIZ initial funding secured.',updated:'2026-05-08'},
+    ]},
+    {id:'scb',name:'Smart Continental Backbone',deliverables:[
+      {id:'s1',name:'Strategic Framing & Problem Definition',type:'outcome',weeks:8,pct:70,notes:'Focus on routing, pricing, governance.',updated:'2026-05-10'},
+      {id:'s2',name:'Partner Engagement Pathway',type:'input',weeks:12,pct:55,notes:'Stakeholder memo developed.',updated:'2026-05-08'},
+      {id:'s3',name:'Corridor & Market Assessment',type:'outcome',weeks:16,pct:25,notes:'Requires data-backed mapping of priority routes.',updated:'2026-04-30'},
+      {id:'s4',name:'Financing & Investment Model',type:'outcome',weeks:16,pct:20,notes:'Requires bankable pipeline and governance structure.',updated:'2026-04-20'},
+    ]},
+  ]},
+]};
+
+let ST={view:'dash',unitId:null,editD:null,editWS:null,editU:null,editType:'outcome',openWS:{}};
+
+function calcUnit(u){let tw=0,dw=0;u.workstreams.forEach(ws=>ws.deliverables.forEach(d=>{tw+=d.weeks;dw+=d.weeks*(d.pct/100)}));return{tw,dw,rate:tw>0?(dw/tw)*100:0}}
+function calcWS(ws){let tw=0,dw=0;ws.deliverables.forEach(d=>{tw+=d.weeks;dw+=d.weeks*(d.pct/100)});return{tw,dw,rate:tw>0?(dw/tw)*100:0}}
+function health(r){return r>=55?'on':r>=35?'pr':'ar'}
+function hlbl(h){return{on:'On Track',pr:'Progressing',ar:'At Risk'}[h]}
+function fmt(n){return n.toFixed(1)+'%'}
+function fmtM(n){if(n>=1e6)return'$'+(n/1e6).toFixed(2)+'M';if(n>=1e3)return'$'+(n/1e3).toFixed(0)+'K';return'$'+n}
+function delt(rep,wgt){const d=wgt-rep,c=d<-5?'neg':d>5?'pos':'neu',s=d>0?'+':'';return`<span class="cmp-delta ${c}">${s}${Math.round(d)}pp</span>`}
+function barC(p){return p>=70?'hi':p>=40?'dn':p>=20?'md':'lo'}
+
+function ring(rep,wgt){const r=38,c=2*Math.PI*r,rd=(rep/100)*c,wd=(wgt/100)*c;
+return`<div class="ring-wrap"><svg width="90" height="90" viewBox="0 0 90 90"><circle class="ring-bg" cx="45" cy="45" r="${r}"/><circle class="ring-rep" cx="45" cy="45" r="${r}" stroke-dasharray="${rd} ${c}"/><circle class="ring-wgt" cx="45" cy="45" r="${r}" stroke-dasharray="${wd} ${c}"/></svg><div class="ring-center"><div class="ring-pct">${Math.round(wgt)}%</div><div class="ring-lbl">weighted</div></div></div>`}
+
+function renderDash(){
+  let tw=0,dw=0,dis=0,bud=0;
+  DATA.units.forEach(u=>{const c=calcUnit(u);tw+=c.tw;dw+=c.dw;dis+=u.disbursed;bud+=u.budget});
+  const pr=tw>0?(dw/tw)*100:0,dr=(dis/bud)*100;
+  const totalD=DATA.units.reduce((a,u)=>a+u.workstreams.reduce((b,ws)=>b+ws.deliverables.length,0),0);
+  document.getElementById('sum-bar').innerHTML=`
+    <div class="sum-stat"><div class="ss-lbl">Portfolio Completion</div><div class="ss-val">${fmt(pr)}</div><div class="ss-sub">Week-weighted &middot; 4 units</div></div>
+    <div class="sum-stat"><div class="ss-lbl">Total Disbursed</div><div class="ss-val">${fmtM(dis)}</div><div class="ss-sub">${fmt(dr)} of total budget</div></div>
+    <div class="sum-stat"><div class="ss-lbl">Total Project Weeks</div><div class="ss-val">${Math.round(tw)}</div><div class="ss-sub">${Math.round(dw)} completed weeks</div></div>
+    <div class="sum-stat"><div class="ss-lbl">Active Workstreams</div><div class="ss-val">${DATA.units.reduce((a,u)=>a+u.workstreams.length,0)}</div><div class="ss-sub">${totalD} deliverables tracked</div></div>`;
+  document.getElementById('unit-grid').innerHTML=DATA.units.map(u=>{
+    const c=calcUnit(u),h=health(c.rate),d=(u.disbursed/u.budget)*100,dl=delt(u.reported,c.rate);
+    const td=u.workstreams.reduce((a,ws)=>a+ws.deliverables.length,0);
+    return`<div class="unit-card" onclick="goUnit('${u.id}')">
+      <div class="uc-head"><div><div class="uc-title">${u.name}</div><div class="uc-code">${u.code} &middot; ${u.workstreams.length} workstreams &middot; ${td} deliverables</div></div><div class="hbadge ${h}"><span class="hdot"></span>${hlbl(h)}</div></div>
+      <div class="cmp-section">
+        <div class="cmp-row"><div class="cmp-lbl">Reported</div><div class="cmp-track"><div class="cmp-fill rep" style="width:${u.reported}%"></div></div><div class="cmp-val rep">${u.reported}%</div></div>
+        <div class="cmp-row"><div class="cmp-lbl">Weighted</div><div class="cmp-track"><div class="cmp-fill wgt" style="width:${c.rate}%"></div></div><div class="cmp-val wgt">${fmt(c.rate)}</div></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;margin-bottom:10px;font-size:11.5px;color:var(--tx3)">Gap from reported ${dl}</div>
+      <hr class="uc-divider">
+      <div class="uc-foot">
+        <div class="uc-meta"><div class="ucm-lbl">Disbursed</div><div class="ucm-val">${fmtM(u.disbursed)}</div></div>
+        <div class="uc-meta"><div class="ucm-lbl">Exec. rate</div><div class="ucm-val">${fmt(d)}</div></div>
+        <div class="uc-meta"><div class="ucm-lbl">Weeks</div><div class="ucm-val">${Math.round(c.tw)}w</div></div>
+        <div class="uc-arrow">&rarr;</div>
+      </div>
+    </div>`}).join('')}
+
+function renderUnit(id){
+  const u=DATA.units.find(x=>x.id===id);if(!u)return;
+  const c=calcUnit(u),h=health(c.rate),dr=(u.disbursed/u.budget)*100;
+  const td=u.workstreams.reduce((a,ws)=>a+ws.deliverables.length,0);
+  const od=u.workstreams.reduce((a,ws)=>a+ws.deliverables.filter(d=>d.type==='outcome').length,0);
+  let html=`<div class="ud-hero">
+    <div class="ud-top">
+      <div>
+        <div class="ud-name">${u.name}</div>
+        <div class="ud-code">${u.code} &middot; Midterm Review &middot; May 2026</div>
+        <div class="ud-stats">
+          <div><div class="ud-stat-lbl">Week-Weighted</div><div class="ud-stat-val">${fmt(c.rate)}</div><div class="ud-stat-sub">vs. ${u.reported}% reported</div></div>
+          <div><div class="ud-stat-lbl">Disbursed</div><div class="ud-stat-val">${fmtM(u.disbursed)}</div><div class="ud-stat-sub">${fmt(dr)} of ${fmtM(u.budget)}</div></div>
+          <div><div class="ud-stat-lbl">Total Weeks</div><div class="ud-stat-val">${Math.round(c.tw)}w</div><div class="ud-stat-sub">${Math.round(c.dw)}w completed</div></div>
+          <div><div class="ud-stat-lbl">Deliverables</div><div class="ud-stat-val">${td}</div><div class="ud-stat-sub">${od} outcomes</div></div>
+        </div>
+      </div>
+      <div class="ud-right">
+        <div class="hbadge ${h}"><span class="hdot"></span>${hlbl(h)}</div>
+        ${ring(u.reported,c.rate)}
+        <div style="font-size:9.5px;color:rgba(255,255,255,.28);text-align:center">Outer ring = reported</div>
+      </div>
+    </div>
+  </div>
+  <div class="thresh-box">
+    <div style="font-size:9.5px;font-weight:600;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:.6px;white-space:nowrap">Health thresholds:</div>
+    <div class="th-item"><div class="th-dot" style="background:var(--grn)"></div><span class="th-txt"><strong>On Track</strong> &ge;55% weighted</span></div>
+    <div class="th-item"><div class="th-dot" style="background:var(--amb)"></div><span class="th-txt"><strong>Progressing</strong> 35-54%</span></div>
+    <div class="th-item"><div class="th-dot" style="background:var(--red)"></div><span class="th-txt"><strong>At Risk</strong> &lt;35%</span></div>
+    <div style="margin-left:auto"><button class="btn btn-p btn-sm" onclick="openAddD('${u.id}')"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add Deliverable</button></div>
+  </div>`;
+  u.workstreams.forEach(ws=>{
+    const wc=calcWS(ws),isOpen=ST.openWS[ws.id]!==false;
+    html+=`<div class="ws-section">
+      <div class="ws-head ${isOpen?'open':''}" onclick="toggleWS('${ws.id}')">
+        <div class="ws-name">${ws.name}</div>
+        <div class="ws-stats"><div class="wss">${ws.deliverables.length} deliverables &middot; ${Math.round(wc.tw)}w total</div>
+          <div class="ws-prog"><div class="ws-track"><div class="ws-fill" style="width:${wc.rate}%"></div></div><div class="ws-pct">${fmt(wc.rate)}</div></div>
+        </div><div class="ws-chev">&#9660;</div>
+      </div>
+      <div class="ws-body ${isOpen?'open':''}" id="wsb-${ws.id}">
+        <table class="d-table"><thead><tr><th style="width:36%">Deliverable</th><th>Type</th><th>Weeks</th><th style="width:28%">Progress</th><th></th></tr></thead>
+        <tbody>${ws.deliverables.map(d=>{
+          const overdue=d.dueDate&&new Date(d.dueDate)<new Date();
+          const dueTxt=d.dueDate?`<span style="display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:4px;font-size:9.5px;font-weight:600;background:${overdue?'var(--rel)':'var(--grl)'};color:${overdue?'var(--red)':'var(--grn)'}">&#128197; ${d.dueDate}</span>`:'';
+          const assigneeTxt=d.assignee?`<span style="font-size:10.5px;color:var(--tx3)">${d.assignee.split(' ')[0]}</span>`:'';
+          return`<tr>
+          <td><div class="d-name">${d.name}</div><div class="d-upd" style="display:flex;align-items:center;gap:6px;margin-top:3px;flex-wrap:wrap">${dueTxt}${assigneeTxt}${d.notes?'<span style="color:var(--tx4);font-size:10.5px">&middot; '+d.notes.substring(0,36)+(d.notes.length>36?'&hellip;':'')+'</span>':''}</div></td>
+          <td><span class="tbadge ${d.type==='outcome'?'out':'inp'}">${d.type==='outcome'?'Outcome':'Input'}</span></td>
+          <td><span class="wk-chip">${d.weeks}w</span></td>
+          <td><div class="prog-cell"><div class="mini-track"><div class="mini-fill ${barC(d.pct)}" style="width:${d.pct}%"></div></div><div class="mini-pct">${d.pct}%</div></div></td>
+          <td><button class="btn btn-s btn-sm" onclick="openUpdate('${u.id}','${ws.id}','${d.id}')">Update</button></td>
+        </tr>`}).join('')}</tbody></table>
+      </div>
+    </div>`});
+  document.getElementById('unit-content').innerHTML=html}
+
+function goDash(){
+  ST.view='dash';ST.unitId=null;
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('act'));
+  document.getElementById('v-dash').classList.add('act');
+  document.getElementById('topbar-left').innerHTML='<span class="tb-title">Portfolio Overview</span>';
+  document.getElementById('topbar-right').innerHTML='';
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('act'));
+  document.getElementById('nav-portfolio').classList.add('act');
+  renderDash()}
+
+function goUnit(id){
+  ST.view='unit';ST.unitId=id;
+  const u=DATA.units.find(x=>x.id===id);
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('act'));
+  document.getElementById('v-unit').classList.add('act');
+  document.getElementById('topbar-left').innerHTML=`<div class="breadcrumb"><span class="crumb" onclick="goDash()">Portfolio</span><span class="bsep">&rsaquo;</span><span class="crumb cur">${u.name}</span></div>`;
+  document.getElementById('topbar-right').innerHTML=`<button class="btn btn-s btn-sm" onclick=""><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Export</button>`;
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('act'));
+  const nav=document.getElementById('nav-'+id);if(nav)nav.classList.add('act');
+  renderUnit(id)}
+
+function toggleWS(wsId){
+  ST.openWS[wsId]=ST.openWS[wsId]===false?true:false;
+  const h=document.querySelector(`.ws-head[onclick*="${wsId}"]`),b=document.getElementById('wsb-'+wsId);
+  if(h&&b){h.classList.toggle('open');b.classList.toggle('open')}}
+
+function initials(name){if(!name)return'?';const p=name.trim().split(' ');return(p[0][0]+(p[1]?p[1][0]:'')).toUpperCase()}
+function updateDueBg(){
+  const inp=document.getElementById('m-due'),v=inp.value;
+  if(!v){inp.style.borderColor='';inp.style.background='';return}
+  const overdue=new Date(v)<new Date();
+  inp.style.borderColor=overdue?'var(--red)':'var(--grn)';
+  inp.style.background=overdue?'var(--rel)':'var(--grl)';
+  inp.style.color=overdue?'var(--red)':'var(--grn)';
+  inp.style.fontWeight='500'}
+function renderTargetStatus(target,pct){
+  if(!target)return'';
+  if(pct>=100)return`<div style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:6px;background:var(--grl);color:var(--grn);font-size:12px;font-weight:600"><span>&#10003; Target met:</span><span>${target}</span></div>`;
+  return`<div style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:6px;background:var(--aml);color:var(--amb);font-size:12px;font-weight:500"><span>Target:</span><span style="font-weight:600">${target}</span><span style="color:var(--tx3)">&middot; ${pct}% complete</span></div>`}
+
+function openUpdate(uId,wsId,dId){
+  const u=DATA.units.find(x=>x.id===uId),ws=u.workstreams.find(x=>x.id===wsId),d=ws.deliverables.find(x=>x.id===dId);
+  ST.editU=u;ST.editWS=ws;ST.editD=d;ST.editType=d.type;
+  document.getElementById('m-title').value=d.name;
+  document.getElementById('m-sub').textContent=u.name+' \xB7 '+ws.name;
+  const av=d.assignee||'';
+  document.getElementById('m-av').textContent=initials(av);
+  document.getElementById('m-assignee').value=av;
+  document.getElementById('m-due').value=d.dueDate||'';
+  document.getElementById('m-target').value=d.target||'';
+  document.getElementById('target-status').innerHTML=renderTargetStatus(d.target,d.pct);
+  document.getElementById('rng').value=d.pct;
+  document.getElementById('rng-disp').textContent=d.pct+'%';
+  document.getElementById('m-weeks').value=d.weeks;
+  document.getElementById('m-notes').value=d.notes||'';
+  selType(d.type,false);updateImpact(d.pct);updateDueBg();
+  document.getElementById('modal-ov').classList.add('vis')}
+
+function openAddD(uId){
+  const u=DATA.units.find(x=>x.id===uId);
+  ST.editU=u;ST.editWS=u.workstreams[0];ST.editD=null;ST.editType='outcome';
+  document.getElementById('m-title').value='';
+  document.getElementById('m-sub').textContent=u.name;
+  document.getElementById('m-av').textContent='?';
+  document.getElementById('m-assignee').value='';
+  document.getElementById('m-due').value='';document.getElementById('m-due').style.cssText='';
+  document.getElementById('m-target').value='';document.getElementById('target-status').innerHTML='';
+  document.getElementById('rng').value=0;document.getElementById('rng-disp').textContent='0%';
+  document.getElementById('m-weeks').value='';document.getElementById('m-notes').value='';
+  selType('outcome',false);updateImpact(0);
+  document.getElementById('modal-ov').classList.add('vis')}
+
+function openAddUnit(){
+  ST.editU=null;ST.editD=null;ST.editType='outcome';
+  document.getElementById('m-title').value='';
+  document.getElementById('m-sub').textContent='Portfolio';
+  document.getElementById('m-av').textContent='?';
+  document.getElementById('m-assignee').value='';
+  document.getElementById('m-due').value='';document.getElementById('m-due').style.cssText='';
+  document.getElementById('m-target').value='';document.getElementById('target-status').innerHTML='';
+  document.getElementById('rng').value=0;document.getElementById('rng-disp').textContent='0%';
+  document.getElementById('m-weeks').value='';document.getElementById('m-notes').value='';
+  selType('outcome',false);
+  document.getElementById('modal-ov').classList.add('vis')}
+
+function selType(t,upd=true){
+  ST.editType=t;
+  document.getElementById('btn-out').className='type-btn'+(t==='outcome'?' sel-out':'');
+  document.getElementById('btn-inp').className='type-btn'+(t==='input'?' sel-inp':'')}
+
+function rngChange(v){
+  document.getElementById('rng-disp').textContent=v+'%';
+  updateImpact(parseInt(v))}
+
+function updateImpact(np){
+  if(!ST.editU||!ST.editD){document.getElementById('imp-before').textContent='-';document.getElementById('imp-after').textContent='-';return}
+  const before=calcUnit(ST.editU).rate,op=ST.editD.pct;
+  ST.editD.pct=np;const after=calcUnit(ST.editU).rate;ST.editD.pct=op;
+  document.getElementById('imp-before').textContent=fmt(before);
+  document.getElementById('imp-after').textContent=fmt(after)}
+
+function saveUpdate(){
+  const d=ST.editD;
+  if(d){
+    d.name=document.getElementById('m-title').value||d.name;
+    d.pct=parseInt(document.getElementById('rng').value);
+    d.type=ST.editType;
+    d.weeks=parseInt(document.getElementById('m-weeks').value)||d.weeks;
+    d.notes=document.getElementById('m-notes').value;
+    d.assignee=document.getElementById('m-assignee').value;
+    d.dueDate=document.getElementById('m-due').value;
+    d.target=document.getElementById('m-target').value;
+    d.updated=new Date().toISOString().split('T')[0]}
+  closeModal();showToast('Deliverable updated successfully');
+  if(ST.view==='unit'&&ST.unitId)renderUnit(ST.unitId);else renderDash()}
+
+function closeModal(){document.getElementById('modal-ov').classList.remove('vis')}
+function maybeClose(e){if(e.target.id==='modal-ov')closeModal()}
+
+function showToast(msg){
+  const t=document.getElementById('toast');document.getElementById('toast-txt').textContent=msg;
+  t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000)}
+
+renderDash();
+</script>
+</body>
+</html>
